@@ -1,0 +1,21 @@
+# YOLOv8 dataset template for construction-element detection (scripts/train_detector.py).
+# Copy this file next to your dataset and adjust `path`. Nothing here is committed data.
+#
+# Expected layout (Ultralytics format):
+#   <path>/images/{train,val,test}/*.jpg
+#   <path>/labels/{train,val,test}/*.txt   one "class cx cy w h" line per box, normalised 0-1
+#
+# Keep the class order in sync with cpt.element_detector.ELEMENT_CLASSES and the
+# expected_elements in configs/rules.yaml. Drop classes your dataset does not label.
+path: datasets/construction_elements
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: wall
+  1: slab
+  2: column
+  3: scaffolding
+  4: rebar
+  5: brick
