@@ -470,7 +470,7 @@ def generate_sequence(out_dir: str | Path, quality: int = 85) -> list[Path]:
     for shot in DEFAULT_SEQUENCE:
         paths.append(save_image(out_dir / shot.filename, render_shot(shot), quality=quality))
     with (out_dir / MANIFEST_NAME).open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=MANIFEST_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=MANIFEST_FIELDS, lineterminator="\n")
         writer.writeheader()
         for shot in DEFAULT_SEQUENCE:
             writer.writerow(
