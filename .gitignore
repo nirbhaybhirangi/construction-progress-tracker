@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+
+# Outputs
+out/
+runs/
+web/media/
+web/db.sqlite3
+web/staticfiles/
+
+# Model weights and datasets (never committed)
+*.pt
+*.pth
+*.onnx
+datasets/
+data/raw/
+data/processed/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
