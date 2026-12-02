@@ -1,0 +1,41 @@
+# Rules engine configuration (read by cpt.rules.load_rules_config).
+#
+# The estimate is deliberately simple so that every number in a report can be traced back to a
+# line in this file. See README "How the percentage is computed".
+
+# Stages in construction order. Each stage owns `share` percent of the project; the shares are
+# laid end to end on 0-100 %, so foundation = 0-15 %, framework = 15-40 %, and so on.
+# `expected_elements` are detector class names that indicate work in that stage.
+stages:
+  - name: foundation
+    share: 15
+    expected_elements: [slab, rebar]
+  - name: framework
+    share: 25
+    expected_elements: [column, slab, scaffolding, rebar]
+  - name: brickwork
+    share: 25
+    expected_elements: [wall, brick, column, scaffolding]
+  - name: plastering
+    share: 20
+    expected_elements: [wall]
+  - name: finishing
+    share: 15
+    expected_elements: [wall]
+
+# Within a stage band, credit comes from evidence. Both credits are fractions of the stage share
+# and together must not exceed 1. When no detector is loaded, the new_elements weight is moved to
+# change_magnitude (the report says so).
+weights:
+  new_elements: 0.4       # share credited when all expected elements are newly detected
+  change_magnitude: 0.6   # share credited when the changed area reaches change_saturation
+
+# Changed-area fraction (0-1) at which the change credit is maximal. Calibrate it to the camera
+# framing: it should be roughly the fraction of the frame the structure occupies.
+change_saturation: 0.25
+
+# "Is progress made?" decision (paper Fig. 2). Progress is detected when the stage advanced,
+# a new expected element appeared, or BOTH of these hold for the comparison:
+progress_detection:
+  min_change_ratio: 0.01  # at least 1 % of the aligned area changed
+  max_ssim: 0.98          # and the global SSIM dropped to 0.98 or lower
