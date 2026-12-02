@@ -1,0 +1,10 @@
+filename,captured_at,stage,expected_valid,synthetic,note
+synthetic_01_foundation.jpg,2026-01-05,foundation,true,true,Foundation slab with rebar starters
+synthetic_02_framework.jpg,2026-02-02,framework,true,true,"Column grid, beams and scaffolding"
+synthetic_03_brickwork_partial.jpg,2026-03-02,brickwork,true,true,Ground-floor walls half built
+synthetic_04_brickwork.jpg,2026-03-30,brickwork,true,true,Brick walls complete on both floors
+synthetic_05_brickwork_revisit.jpg,2026-04-13,brickwork,true,true,Same state re-photographed: no construction change
+synthetic_06_plastering.jpg,2026-05-11,plastering,true,true,"Walls and frame plastered, scaffolding removed"
+synthetic_07_finishing.jpg,2026-06-08,finishing,true,true,Painted facade with window frames and door
+synthetic_invalid_blurred.jpg,2026-04-01,brickwork,false,true,Deliberately blurred (validation demo)
+synthetic_invalid_too_dark.jpg,2026-05-12,plastering,false,true,Deliberately under-exposed (validation demo)
