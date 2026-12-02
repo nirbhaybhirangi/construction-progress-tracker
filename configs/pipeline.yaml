@@ -1,0 +1,27 @@
+# Validation and comparison thresholds (read by cpt.config.load_pipeline_config).
+# Values here mirror the defaults in src/cpt/config.py; a test keeps them in sync.
+
+validation:
+  input_size: [224, 224]   # (width, height) fed to the CNN stage classifier
+  analysis_width: 640      # quality checks run at this width (resolution-independent threshold)
+  blur_threshold: 100.0    # T in paper eq. (4): reject when Var(Laplacian) < T
+  brightness_low: 40.0     # reject when mean grey level < 40 (too dark)
+  brightness_high: 220.0   # reject when mean grey level > 220 (over-exposed)
+
+comparison:
+  work_width: 640                # both captures are resized to this width
+  orb_features: 3000             # ORB keypoints per image
+  match_ratio: 0.75              # Lowe ratio test
+  min_inliers: 25                # RANSAC inliers needed to trust the homography
+  ransac_reproj_threshold: 4.0   # pixels
+  ecc_iterations: 100            # ECC fallback alignment
+  pre_blur_sigma: 1.0            # denoise before SSIM / Canny
+  ssim_window_size: 11           # Gaussian SSIM window (paper eq. 5)
+  ssim_sigma: 1.5
+  change_threshold: 0.2          # pixel changed if (1 - local SSIM) / 2 > 0.2, i.e. SSIM < 0.6
+  min_region_area: 300           # ignore changed blobs smaller than this (px)
+  canny_low: 50
+  canny_high: 150
+  template_grid: [6, 8]          # rows, cols of template-matching cells
+  template_margin: 16            # search margin around each cell (px)
+  template_change_threshold: 0.4 # cell changed if 1 - best NCC > 0.4
