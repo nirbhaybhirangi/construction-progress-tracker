@@ -16,8 +16,10 @@ SAMPLE_DIR = REPO_ROOT / "data" / "sample" / "synthetic_site_A"
 @pytest.fixture(scope="session")
 def shots() -> dict[str, Shot]:
     """Synthetic shots keyed by a short name such as '04_brickwork' or 'invalid_blurred'."""
-    return {shot.filename.removeprefix("synthetic_").removesuffix(".jpg"): shot
-            for shot in DEFAULT_SEQUENCE}  # fmt: skip
+    return {
+        shot.filename.removeprefix("synthetic_").removesuffix(".jpg"): shot
+        for shot in DEFAULT_SEQUENCE
+    }
 
 
 @pytest.fixture(scope="session")
