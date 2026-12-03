@@ -1,0 +1,26 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h1>Sites</h1>
+{% if sites %}
+<table>
+  <tr><th>Site</th><th>Location</th><th>Captures</th><th>Latest estimate</th></tr>
+  {% for site in sites %}
+  <tr>
+    <td><a href="{{ site.get_absolute_url }}">{{ site.name }}</a></td>
+    <td>{{ site.location|default:"-" }}</td>
+    <td>{{ site.captures.count }}</td>
+    <td>{% with r=site.latest_report %}{% if r and r.percent is not None %}{{ r.percent|floatformat:1 }}% ({{ r.stage }}){% else %}-{% endif %}{% endwith %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">No sites yet. Create one below.</p>
+{% endif %}
+
+<h2>New site</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Create site</button>
+</form>
+{% endblock %}

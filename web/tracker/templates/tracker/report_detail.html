@@ -1,0 +1,42 @@
+{% extends "tracker/base.html" %}
+{% block title %}Report - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>Progress report: {{ site.name }}</h1>
+<p class="muted">Capture of {{ report.capture.captured_at|date:"Y-m-d H:i" }}
+  &middot; <a href="{{ report.html_file.url }}">HTML</a> &middot; <a href="{{ report.pdf_file.url }}">PDF</a>
+  &middot; <a href="{{ site.get_absolute_url }}">site history</a></p>
+
+<p><span class="big">{% if report.percent is not None %}{{ report.percent|floatformat:1 }}%{% else %}n/a{% endif %}</span>
+  approximate completion &middot; stage {{ report.stage|default:"unknown" }}
+  ({{ report.capture.stage_source|default:"-" }})</p>
+
+{% for w in report.warnings %}<div class="msg warning">{{ w }}</div>{% endfor %}
+
+{% if report.comparison_image %}
+<h2>Comparison with the previous capture</h2>
+<img src="{{ report.comparison_image.url }}" alt="Previous capture, aligned current capture and change heatmap">
+{% else %}
+<h2>Capture</h2>
+<img src="{{ report.capture.image.url }}" alt="Capture">
+{% endif %}
+
+{% if report.change_metrics %}
+<h2>Change metrics</h2>
+<table>
+  <tr><th>Alignment</th><td>{{ report.change_metrics.alignment_method }} ({{ report.change_metrics.alignment_inliers }} inliers)</td></tr>
+  <tr><th>SSIM</th><td>{{ report.change_metrics.ssim|floatformat:4 }}</td></tr>
+  <tr><th>Changed area</th><td>{% widthratio report.change_metrics.change_ratio 1 100 %}%</td></tr>
+  <tr><th>Edge density</th><td>{{ report.change_metrics.edge_density_previous|floatformat:4 }} &rarr; {{ report.change_metrics.edge_density_current|floatformat:4 }}</td></tr>
+  <tr><th>Template cells changed</th><td>{{ report.change_metrics.template_cells_changed }} / {{ report.change_metrics.template_cells_total }}</td></tr>
+</table>
+{% endif %}
+
+<h2>Rules</h2>
+<table>
+  <tr><th>Rule</th><th>Fired</th><th>Effect</th><th>Explanation</th></tr>
+  {% for r in report.rules %}
+  <tr><td>{{ r.rule }}</td><td>{{ r.fired|yesno:"yes,no" }}</td><td>{{ r.effect }}</td><td>{{ r.explanation }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">Percentages are rule-based approximations (configs/rules.yaml), not survey measurements.</p>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "tracker/base.html" %}
+{% block title %}{{ site.name }} - progress{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<h1>{{ site.name }}</h1>
+<p class="muted">{{ site.location }} &middot; pipeline: {{ mode }}</p>
+<p><a href="{% url 'tracker:upload' site.slug %}">Upload a new capture</a>
+{% if latest %} &middot; <a href="{{ latest.get_absolute_url }}">Latest report</a>{% endif %}</p>
+
+{% if latest and latest.percent is not None %}
+<p><span class="big">{{ latest.percent|floatformat:1 }}%</span> approximate completion
+  (stage {{ latest.stage }})</p>
+{% endif %}
+
+<h2>Progress over time</h2>
+{% if chart.percent %}
+<canvas id="progress-chart" height="110" aria-label="Estimated completion per capture"></canvas>
+{{ chart|json_script:"chart-data" }}
+<script>
+  const data = JSON.parse(document.getElementById("chart-data").textContent);
+  if (window.Chart) {
+    new Chart(document.getElementById("progress-chart"), {
+      type: "line",
+      data: { labels: data.labels,
+              datasets: [{ label: "Estimated completion (%)", data: data.percent,
+                           borderColor: "#1f6feb", backgroundColor: "#1f6feb", stepped: true }] },
+      options: { scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+  }
+</script>
+{% else %}
+<p class="muted">No estimates yet. Upload a capture with a stage to start the timeline.</p>
+{% endif %}
+
+<h2>Capture history</h2>
+{% if captures %}
+<table>
+  <tr><th>Captured</th><th>Decision</th><th>Stage</th><th>Completion</th><th>SSIM</th><th>Changed area</th><th>Details</th></tr>
+  {% for c in captures %}
+  <tr>
+    <td>{{ c.captured_at|date:"Y-m-d H:i" }}</td>
+    <td><span class="badge {{ c.decision }}">{{ c.get_decision_display }}</span></td>
+    <td>{{ c.stage|default:"-" }}{% if c.stage_source %} <span class="muted">({{ c.stage_source }})</span>{% endif %}</td>
+    <td>{% if c.percent is not None %}{{ c.percent|floatformat:1 }}%{% else %}-{% endif %}</td>
+    <td>{% if c.change_metrics %}{{ c.change_metrics.ssim|floatformat:4 }}{% else %}-{% endif %}</td>
+    <td>{% if c.change_metrics %}{% widthratio c.change_metrics.change_ratio 1 100 %}%{% else %}-{% endif %}</td>
+    <td>{% if c.report %}<a href="{{ c.report.get_absolute_url }}">report</a>{% else %}<span class="muted">{{ c.message }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">No captures yet.</p>
+{% endif %}
+{% endblock %}

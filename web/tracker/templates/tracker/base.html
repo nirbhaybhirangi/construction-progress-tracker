@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Construction progress tracker{% endblock %}</title>
+<style>
+  :root { --ink: #1d2733; --muted: #5b6b7b; --line: #d5dde5; --accent: #1f6feb; --panel: #f5f7fa;
+          --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+         margin: 0; background: #fff; }
+  header { border-bottom: 1px solid var(--line); background: var(--panel); }
+  header div, main { max-width: 1000px; margin: 0 auto; padding: 12px 16px; }
+  header a { color: var(--ink); text-decoration: none; font-weight: 700; }
+  a { color: var(--accent); }
+  h1 { font-size: 1.5rem; margin: 8px 0; }
+  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .muted { color: var(--muted); }
+  .msg { padding: 8px 12px; border-radius: 6px; margin: 8px 0; border: 1px solid var(--line); }
+  .msg.success { background: #dafbe1; } .msg.warning { background: #fff8c5; }
+  .msg.error { background: #ffebe9; }
+  .badge { padding: 1px 8px; border-radius: 999px; font-size: .8rem; color: #fff; }
+  .badge.progress, .badge.baseline { background: var(--ok); } .badge.no_progress { background: var(--warn); }
+  .badge.rejected { background: var(--bad); }
+  form p { margin: 8px 0; } .errorlist { color: var(--bad); }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 16px;
+           cursor: pointer; font-size: .95rem; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  .big { font-size: 2.2rem; font-weight: 700; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header><div><a href="{% url 'tracker:site_list' %}">Construction progress tracker</a></div></header>
+<main>
+  {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

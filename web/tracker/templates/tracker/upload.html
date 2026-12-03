@@ -1,0 +1,13 @@
+{% extends "tracker/base.html" %}
+{% block title %}Upload - {{ site.name }}{% endblock %}
+{% block content %}
+<h1>Upload a capture for {{ site.name }}</h1>
+<p class="muted">The image is checked for blur and exposure first. Accepted images are aligned with
+the previous capture of this site and compared; a report is created when progress is detected.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Upload and analyse</button>
+</form>
+<p><a href="{{ site.get_absolute_url }}">Back to {{ site.name }}</a></p>
+{% endblock %}
