@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root { --ink: #1d2733; --muted: #5b6b7b; --line: #d5dde5; --accent: #1f6feb;
+          --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e; --bg: #ffffff; --panel: #f5f7fa; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+         background: var(--bg); margin: 0; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  .note { background: #fff8c5; border: 1px solid #d4a72c; padding: 8px 12px; border-radius: 6px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600;
+           font-size: .85rem; color: #fff; }
+  .badge.progress, .badge.baseline { background: var(--ok); }
+  .badge.no_progress { background: var(--warn); }
+  .badge.rejected { background: var(--bad); }
+  .summary { display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+             background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+             padding: 16px; }
+  .percent { font-size: 2.6rem; font-weight: 700; line-height: 1; }
+  .bar { flex: 1 1 260px; height: 14px; background: #e1e7ed; border-radius: 7px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fired-yes { color: var(--ok); font-weight: 600; }
+  .fired-no { color: var(--muted); }
+  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  ul.warnings li { color: var(--warn); }
+  footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{ title }}</h1>
+  <p class="meta">
+    Capture <strong>{{ result.image_name }}</strong> taken {{ result.captured_at.strftime("%Y-%m-%d %H:%M") }}
+    &middot; report generated {{ generated_at }}
+    &middot; <span class="badge {{ result.decision }}">{{ result.decision.replace("_", " ") }}</span>
+  </p>
+  {% if data_note %}<p class="note"><strong>Note:</strong> {{ data_note }}</p>{% endif %}
+
+  {% if estimate %}
+  <section class="summary">
+    <div>
+      <div class="percent">{% if estimate.percent is not none %}{{ "%.1f"|format(estimate.percent) }}%{% else %}n/a{% endif %}</div>
+      <div class="meta">approximate completion</div>
+    </div>
+    {% if estimate.percent is not none %}<div class="bar" aria-hidden="true"><span style="width: {{ estimate.percent }}%"></span></div>{% endif %}
+    <div>
+      Stage <strong>{{ estimate.stage or "unknown" }}</strong> ({{ estimate.stage_source }})<br>
+      {% if estimate.previous_percent is not none %}Previous estimate {{ "%.1f"|format(estimate.previous_percent) }}%{% else %}No earlier estimate{% endif %}
+    </div>
+  </section>
+  <p>{{ result.message }}</p>
+  {% if estimate.warnings %}
+  <ul class="warnings">{% for w in estimate.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% else %}
+  <p>{{ result.message }}</p>
+  {% endif %}
+
+  {% if panel_uri %}
+  <h2>Comparison with the previous capture</h2>
+  <img src="{{ panel_uri }}" alt="Previous capture, aligned current capture and change heatmap">
+  {% else %}
+  <h2>Capture</h2>
+  <img src="{{ current_uri }}" alt="Current capture">
+  {% endif %}
+
+  {% if metrics %}
+  <h2>Change metrics</h2>
+  <table>
+    <tr><th>Metric</th><th>Value</th><th>Meaning</th></tr>
+    <tr><td>Alignment</td><td class="num">{{ metrics.alignment_method }} ({{ metrics.alignment_inliers }} inliers)</td>
+        <td>{{ metrics.alignment_warning or "Current capture warped onto the previous one." }}</td></tr>
+    <tr><td>SSIM (eq. 5)</td><td class="num">{{ "%.4f"|format(metrics.ssim) }}</td>
+        <td>1 = structurally identical after alignment.</td></tr>
+    <tr><td>Changed area</td><td class="num">{{ "%.2f"|format(metrics.change_ratio * 100) }}%</td>
+        <td>Share of the aligned area whose local SSIM fell below the change threshold.</td></tr>
+    <tr><td>Edge density</td><td class="num">{{ "%.4f"|format(metrics.edge_density_previous) }} &rarr; {{ "%.4f"|format(metrics.edge_density_current) }}</td>
+        <td>Fraction of Canny edge pixels before and after.</td></tr>
+    <tr><td>Template cells changed</td><td class="num">{{ metrics.template_cells_changed }} / {{ metrics.template_cells_total }}</td>
+        <td>Grid cells of the previous image no longer found nearby in the current one.</td></tr>
+    <tr><td>Changed regions</td><td class="num">{{ metrics.changed_regions|length }}</td>
+        <td>Green boxes in the heatmap.</td></tr>
+  </table>
+  {% endif %}
+
+  {% if estimate %}
+  <h2>Rules</h2>
+  <table>
+    <tr><th>Rule</th><th>Fired</th><th>Effect</th><th>Explanation</th></tr>
+    {% for r in estimate.rules %}
+    <tr><td>{{ r.rule }}</td><td class="fired-{{ 'yes' if r.fired else 'no' }}">{{ "yes" if r.fired else "no" }}</td>
+        <td class="num">{{ r.effect }}</td><td>{{ r.explanation }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h2>Detected elements</h2>
+  {% if result.detections is none %}
+  <p>No element detector loaded (YOLOv8 weights not configured).</p>
+  {% elif result.detections %}
+  <table>
+    <tr><th>Element</th><th>Confidence</th></tr>
+    {% for d in result.detections %}<tr><td>{{ d.label }}</td><td class="num">{{ "%.2f"|format(d.confidence) }}</td></tr>{% endfor %}
+  </table>
+  {% else %}
+  <p>The detector found no elements.</p>
+  {% endif %}
+
+  {% if result.stage_prediction %}
+  <h2>Stage classifier</h2>
+  <p>Predicted <strong>{{ result.stage_prediction.stage }}</strong> with confidence {{ "%.2f"|format(result.stage_prediction.confidence) }}.</p>
+  {% endif %}
+
+  <h2>Image validation</h2>
+  <table>
+    <tr><th>Check</th><th>Value</th><th>Accepted range</th></tr>
+    <tr><td>Sharpness: Var(Laplacian) (eqs. 3-4)</td><td class="num">{{ "%.1f"|format(result.validation.blur_variance) }}</td>
+        <td class="num">&ge; {{ "%.1f"|format(result.validation.blur_threshold) }}</td></tr>
+    <tr><td>Mean brightness</td><td class="num">{{ "%.1f"|format(result.validation.mean_brightness) }}</td>
+        <td class="num">{{ "%.0f"|format(result.validation.brightness_range[0]) }}-{{ "%.0f"|format(result.validation.brightness_range[1]) }}</td></tr>
+  </table>
+
+  <footer>
+    Generated by construction-progress-tracker {{ version }}. The completion percentage is a
+    rule-based approximation (configs/rules.yaml), not a survey measurement.
+  </footer>
+</main>
+</body>
+</html>
