@@ -140,9 +140,10 @@ Python API:
 from cpt.pipeline import ProgressPipeline
 from cpt.preprocessing import load_image
 
-pipeline = ProgressPipeline()                      # no models: manual stage
-result = pipeline.assess(load_image("photo.jpg"), site_id="A", image_name="photo.jpg",
-                         manual_stage="brickwork").result
+pipeline = ProgressPipeline()  # no models: manual stage
+result = pipeline.assess(
+    load_image("photo.jpg"), site_id="A", image_name="photo.jpg", manual_stage="brickwork"
+).result
 print(result.decision, result.estimate.percent)
 ```
 
